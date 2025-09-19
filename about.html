@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #222222;
+            /* 新增网格背景 - 保持其他样式不变 */
+            background-image: 
+                linear-gradient(rgba(68, 68, 68, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(68, 68, 68, 0.3) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: none;
+            overflow: hidden;
+        }
+        
+        /* 以下所有样式保持原样不变 */
+        .content {
+            text-align: left;
+            max-width: 600px;
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ffffff;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #ffffff;
+            border-left: 4px solid #ff6b6b;
+            padding-left: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        ul {
+            padding-left: 25px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: #ff6b6b;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .custom-cursor {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+        }
+        
+        .guitar-background {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            z-index: 1;
+        }
+        
+        #guitar-canvas {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 自定义鼠标光标 -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- 平放的吉他背景 -->
+    <div class="guitar-background">
+        <canvas id="guitar-canvas"></canvas>
+    </div>
+
+    <!-- 纯文字内容 -->
+    <div class="content">
+        <h1>关于我们</h1>
+        <p></p>
+        
+        <h2>项目介绍</h2>
+        <p>这是一个使用Three.js构建的3D吉他展示项目，展示了吉他的各个部件和功能。</p>
+        
+        <h2>应用技术</h2>
+        <ul>
+            <li>Three.js - 用于3D渲染</li>
+            <li>WebGL - 底层图形API</li>
+            <li>GLTFLoader - 加载3D模型</li>
+            <li>Deepseek - 复杂代码编译</li>
+        </ul>
+        
+        <h2>小组成员</h2>
+        <p>24数技辛浩畅(组长)&nbsp;&nbsp;&nbsp;&nbsp;24数技鲁广植</p>
+        
+        <div style="text-align: center;">
+            <a href="index.html" class="back-link">返回吉他展示</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const canvas = document.getElementById('guitar-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, canvas.offsetWidth / canvas.offsetHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ 
+          canvas: canvas, 
+          alpha: true,
+          antialias: true
+        });
+        
+        renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+        
+        // 创建鼠标点光源
+        const mouseLight = new THREE.PointLight(0xffffff, 2, 8, 2);
+        mouseLight.position.set(0, 0, 3);
+        scene.add(mouseLight);
+        
+        // 加载吉他模型
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+          './models/guitar.glb',
+          function (gltf) {
+            const guitar = gltf.scene;
+            scene.add(guitar);
+            
+            // 调整吉他模型
+            guitar.scale.set(4.0, 4.0, 4.0);
+            guitar.position.set(-2, 1, 2);
+            guitar.rotation.x = Math.PI/2.9;
+            guitar.rotation.z = Math.PI/2;
+            
+            // 设置相机
+            camera.position.set(0, 8, 0);
+            camera.lookAt(0, 0, 0);
+            
+            // 鼠标移动事件 - 光源跟随
+            document.addEventListener('mousemove', function(event) {
+                // 将鼠标坐标转换为3D场景坐标
+                const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                // 更新光源位置
+                mouseLight.position.x = mouseX * 10
+                mouseLight.position.y = mouseY * 10;
+                mouseLight.position.z = 2;
+                
+                // 更新自定义光标位置
+                const cursor = document.getElementById('cursor');
+                cursor.style.left = event.clientX + 'px';
+                cursor.style.top = event.clientY + 'px';
+            });
+            
+            function render() {
+                renderer.render(scene, camera);
+                requestAnimationFrame(render);
+            }
+            render();
+          },
+          undefined,
+          function (error) {
+            console.error('Error loading model:', error);
+          }
+        );
+        
+        // 窗口大小变化时调整
+        window.addEventListener('resize', function() {
+            camera.aspect = canvas.offsetWidth / canvas.offsetHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+        });
+      });
+    </script>
+</body>
+</html>
